@@ -1,4 +1,4 @@
-import { makePearlArtwork, paintPearls } from "./gulf-pearls.js";
+import { pearlPicture, paintPearls } from "./gulf-pearls.js";
 
 const field = document.querySelector("#pearl-field");
 const surface = document.querySelector("#glass-stage");
@@ -19,11 +19,13 @@ let light = 0;
 let appearance = "";
 let appliedLight;
 
-function paintLogo() {
-  const image = makePearlArtwork(640);
+async function paintLogo() {
+  await pearlPicture.decode();
   const context = logo.getContext("2d");
-  // The artwork includes 70 px of shadow around the 500 px pearl.
-  context?.drawImage(image, 70, 70, 500, 500, 0, 0, logo.width, logo.height);
+  // The picture includes shadow around the pearl: 70 of every 640 px on each side.
+  const edge = pearlPicture.naturalWidth / 640;
+  context?.drawImage(pearlPicture, 70 * edge, 70 * edge, 500 * edge, 500 * edge, 0, 0, logo.width, logo.height);
+  wake(); // a still page (reduced motion) draws its pearls once the picture is here
 }
 
 function paintBackground(width, height, scale, time) {
@@ -167,7 +169,7 @@ async function startGlass() {
   }
 }
 
-paintLogo();
+void paintLogo();
 surface.hidden = true;
 wake();
 void startGlass();
