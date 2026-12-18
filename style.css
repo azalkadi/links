@@ -41,6 +41,9 @@ button { font: inherit; }
 
 .top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-block-size: 2.75rem; }
 .wordmark { color: var(--muted); font-size: 1rem; font-weight: 550; letter-spacing: -.025em; }
+/* the small pearl beside the name: the same picture as the big ones (its shadow margin is cropped off) */
+.wordmark { display: inline-flex; align-items: center; gap: .45rem; }
+.wordmark::before { content: ""; inline-size: 1.5rem; aspect-ratio: 1; border-radius: 50%; background: url("./pearl.webp") center / 128% 128%; }
 .wordmark b { color: #f3ece8; font-weight: 700; }
 
 .glass {
@@ -82,24 +85,6 @@ button { font: inherit; }
   text-align: center;
   padding-block: 2.35rem 2.1rem;
 }
-.logo-pearl {
-  /* the ع is cut out of the pearl, so the page behind shows through it; nudged because the letter sits low in its picture */
-  -webkit-mask: linear-gradient(#000 0 0), url("./aziz-mark.png") calc(50% - 1px) calc(50% - 4px) / calc(100% - 1.1rem) calc(100% - 1.1rem) no-repeat;
-  mask: linear-gradient(#000 0 0), url("./aziz-mark.png") calc(50% - 1px) calc(50% - 4px) / calc(100% - 1.1rem) calc(100% - 1.1rem) no-repeat;
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  position: relative;
-  display: grid;
-  place-items: center;
-  inline-size: 5.05rem;
-  aspect-ratio: 1;
-  padding: calc(.55rem + 1px);
-  border-radius: 50%;
-  background: radial-gradient(circle at 33% 29%, #fffdfb, #f2ddd8 55%, #adaaaf 84%, #a58c82);
-  margin-block-end: .85rem;
-}
-.logo-pearl canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border-radius: inherit; }
-.logo-letter { display: block; inline-size: 100%; aspect-ratio: 1; }
 .identity h1 { margin: 0; font-size: 2.05rem; font-weight: 720; line-height: 1.2; }
 .handle { margin: .37rem 0 0; color: var(--muted); font-size: 1rem; font-weight: 550; letter-spacing: .015em; unicode-bidi: isolate; }
 
