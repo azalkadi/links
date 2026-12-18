@@ -1,4 +1,4 @@
-import { pearlPicture, paintPearls } from "./gulf-pearls.js";
+import { pearlPicture, paintPearls } from "./gulf-pearls.js?v=2";
 
 const field = document.querySelector("#pearl-field");
 const surface = document.querySelector("#glass-stage");
