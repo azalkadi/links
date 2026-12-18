@@ -1,4 +1,4 @@
-import { pearlPicture, paintPearls } from "./gulf-pearls.js?v=2";
+import { pearlPicture, paintPearls } from "./gulf-pearls.js?v=3";
 
 const field = document.querySelector("#pearl-field");
 const surface = document.querySelector("#glass-stage");
@@ -9,6 +9,7 @@ const transparency = matchMedia("(prefers-reduced-transparency: reduce)");
 const contrast = matchMedia("(prefers-contrast: more)");
 const pieces = new Map();
 const nodes = [...document.querySelectorAll("[data-glass]")];
+const BAR = "#111215"; // the page colour in style.css and theme-color
 const frost = 0.4; // 60% clear
 let glass;
 let inputSize = "";
@@ -30,10 +31,7 @@ async function paintLogo() {
 
 function paintBackground(width, height, scale, time) {
   background.setTransform(scale, 0, 0, scale, 0, 0);
-  const base = background.createLinearGradient(0, 0, 0, height);
-  base.addColorStop(0, "#141518");
-  base.addColorStop(1, "#0b0c0e");
-  background.fillStyle = base;
+  background.fillStyle = BAR;
   background.fillRect(0, 0, width, height);
   const glow = background.createRadialGradient(width * .12, height * 1.02, 0, width * .12, height * 1.02, Math.max(width, height) * .62);
   glow.addColorStop(0, "rgba(120,130,255,0.10)");
@@ -43,6 +41,16 @@ function paintBackground(width, height, scale, time) {
   background.globalAlpha = .45;
   paintPearls(background, width, height, time, motion.matches);
   background.globalAlpha = 1;
+  // iPhone's Safari paints its bars in one solid colour: fade the art into that colour so there is no edge
+  const reach = Math.min(130, height * .17);
+  for (const [edge, inner] of [[0, reach], [height, height - reach]]) {
+    const fade = background.createLinearGradient(0, edge, 0, inner);
+    fade.addColorStop(0, BAR);
+    fade.addColorStop(.12, BAR);
+    fade.addColorStop(1, BAR + "00");
+    background.fillStyle = fade;
+    background.fillRect(0, Math.min(edge, inner), width, reach);
+  }
 }
 
 function syncGlass() {

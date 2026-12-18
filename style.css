@@ -7,12 +7,12 @@
   --aziz-gradient: linear-gradient(135deg, #ff9a4a 0%, #ff7a1a 55%, #ee5f0a 100%);
   /* Apple's own fonts: SF Pro and SF Arabic on iPhone and Mac (Apple does not allow hosting the files, so other devices use their system font) */
   font: 100%/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Arabic", system-ui, "Segoe UI", Tahoma, sans-serif;
-  background-image: linear-gradient(#141518, #0b0c0e);
-  color: var(--ink);
+    color: var(--ink);
   overscroll-behavior: none;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+body { background-color: #111215; }
 /* one size everywhere: no pinch or double-tap zoom, no automatic text resizing */
 html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { min-block-size: 100svh; margin: 0; }
@@ -22,10 +22,9 @@ button { font: inherit; }
 
 .stage {
   position: fixed;
-  inset: 0 0 auto 0;
+  inset: 0;
   inline-size: 100%;
   block-size: 100%;
-  block-size: 100lvh; /* the picture carries on behind Safari's bars */
   pointer-events: none;
 }
 #glass-stage { z-index: 1; }
