@@ -85,6 +85,7 @@ function syncGlass() {
     glass.setTintStrength(id, 0.4);
     glass.setRefraction(id, tool ? 1.7 : 1.1); // gentle, so what shows inside a square lines up with what is behind it
     glass.setBevel(id, tool ? 11 : 9);
+    if (node.dataset.tint) glass.setStain(id, parseInt(node.dataset.tint, 16), .38); // tinted glass, after the strength set above
     if (tool) {
       glass.setKeepClear(id);
     } else {

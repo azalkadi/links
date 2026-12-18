@@ -129,6 +129,10 @@ button { font: inherit; }
 /* without live glass: one plain clear square with a hairline; with it, the glass draws its own edge */
 .glass, .platform-icon.glass { background-color: rgb(255 244 240 / .07); -webkit-backdrop-filter: none; backdrop-filter: none; }
 [data-glass-live] .platform-icon.glass { background: transparent; }
+/* without live glass: the app's colour as a plain square (with it, the colour is in the glass itself) */
+html:not([data-glass-live]) .link[data-platform="instagram"] .platform-icon { background-color: rgb(214 41 118 / .4); }
+html:not([data-glass-live]) .link[data-platform="tiktok"] .platform-icon { background-color: rgb(0 0 0 / .45); }
+html:not([data-glass-live]) .link[data-platform="youtube"] .platform-icon { background-color: rgb(255 0 51 / .4); }
 .link-text { display: grid; justify-items: center; max-inline-size: 100%; text-align: center; }
 .link-text strong { font-size: .8rem; font-weight: 600; line-height: 1.35; }
 .link-text > span { color: var(--muted); font-size: .68rem; line-height: 1.35; unicode-bidi: isolate; }
