@@ -68,7 +68,8 @@ function syncGlass() {
       continue;
     }
     const tool = node.dataset.glass === "tool";
-    const radius = tool ? -1 : width * 0.3; // rounder than the hub tiles, as asked
+    // squares are rounder than the hub tiles, as asked; a wide card takes its own CSS corner
+    const radius = tool ? -1 : node.dataset.glass === "card" ? parseFloat(getComputedStyle(node).borderTopLeftRadius) : width * 0.3;
     const id = glass.add(x, y, width, height, radius, "clear", 0, tool, false, -1, 0);
     glass.setFrost(id, frost);
     glass.setToneAmount(id, 0.4);
