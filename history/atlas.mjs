@@ -1,5 +1,7 @@
 import { arabicNumber, normalizeArabic } from "./shared.mjs";
 
+// en.html is the same page in English
+const english = document.documentElement.lang === "en";
 const form = document.querySelector("#search-controls");
 const search = document.querySelector("#search");
 const chapter = document.querySelector("#chapter-choice");
@@ -24,7 +26,7 @@ function filter() {
     section.hidden = visible === 0;
     total += visible;
   }
-  count.value = `عدد المحطات ${arabicNumber.format(total)}`;
+  count.value = english ? `${total} milestones` : `عدد المحطات ${arabicNumber.format(total)}`;
   empty.hidden = total > 0;
 }
 
@@ -132,7 +134,7 @@ document.addEventListener("click", async (event) => {
   try {
     await navigator.clipboard.writeText(link.href);
     const label = link.textContent;
-    link.textContent = "تم نسخ الرابط";
+    link.textContent = english ? "Link copied" : "تم نسخ الرابط";
     setTimeout(() => { link.textContent = label; }, 2000);
   } catch {
     location.hash = link.hash;

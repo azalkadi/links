@@ -70,5 +70,95 @@
   "width": 225,
   "fill": "#c4c5d0",
   "text": "ي~وزر واح~د للك~ل"
+ },
+ {
+  "file": "en-logo",
+  "dir": "black",
+  "size": 40,
+  "ltr": true,
+  "width": 255,
+  "segments": [
+   {
+    "text": "Aziz ",
+    "fill": "#ffffff"
+   },
+   {
+    "text": "Sp",
+    "fill": "#c4c5d0"
+   },
+   {
+    "text": "a",
+    "fill": "#c4c5d0",
+    "wide": true
+   },
+   {
+    "text": "ce",
+    "fill": "#c4c5d0"
+   }
+  ]
+ },
+ {
+  "file": "en-oneuser",
+  "dir": "display",
+  "size": 19,
+  "fill": "#c4c5d0",
+  "text": "One username for all",
+  "ltr": true
+ },
+ {
+  "file": "en-title",
+  "dir": "display",
+  "size": 19,
+  "fill": "#fff",
+  "text": "Meet my country, Saudi Arabia",
+  "ltr": true
+ },
+ {
+  "file": "en-subtitle",
+  "dir": "sansm",
+  "size": 13,
+  "fill": "#e4e4ea",
+  "text": "From the rise of Islam to today’s Saudi ruler",
+  "ltr": true
+ },
+ {
+  "file": "en-place",
+  "dir": "sans",
+  "size": 12.5,
+  "fill": "#fff",
+  "text": "At-Turaif, Diriyah",
+  "ltr": true
+ },
+ {
+  "file": "en-chapters",
+  "dir": "sans",
+  "size": 16,
+  "fill": "#fff",
+  "text": "Timeline",
+  "ltr": true
+ },
+ {
+  "file": "en-overlap",
+  "dir": "sans",
+  "size": 16,
+  "fill": "#fff",
+  "text": "History",
+  "ltr": true
+ },
+ {
+  "file": "en-rulers",
+  "dir": "sans",
+  "size": 16,
+  "fill": "#fff",
+  "text": "Rulers",
+  "ltr": true
+ },
+ {
+  "file": "en-sources",
+  "dir": "sans",
+  "size": 16,
+  "fill": "#fff",
+  "text": "Sources",
+  "ltr": true
  }
 ]

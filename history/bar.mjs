@@ -55,7 +55,7 @@ export async function createBar({ LiquidGlass, backdrop, surface, requestFrame }
     g.setTransform(scale, 0, 0, scale, -area.left * scale, -area.top * scale);
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.direction = "rtl";
+    g.direction = document.documentElement.dir || "rtl";
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         if (node.nodeType === Node.TEXT_NODE) return node.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
@@ -120,7 +120,7 @@ export async function createBar({ LiquidGlass, backdrop, surface, requestFrame }
     words.setTransform(scale, 0, 0, scale, -area.left * scale, -area.top * scale);
     words.textAlign = "center";
     words.textBaseline = "middle";
-    words.direction = "rtl";
+    words.direction = document.documentElement.dir || "rtl";
     words.shadowColor = "#000000d9";
     words.shadowBlur = 8 * scale;
     for (const link of links) {

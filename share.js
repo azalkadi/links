@@ -1,3 +1,5 @@
+// words this file writes come in the language the page is showing
+const say = (ar, en) => document.documentElement.lang === "en" ? en : ar;
 const copy = document.querySelector(".copy");
 const status = document.getElementById("copy-status");
 
@@ -9,14 +11,14 @@ if (copy && navigator.clipboard?.writeText) {
     clearTimeout(reset);
     try {
       await navigator.clipboard.writeText(new URL(location.pathname, location.origin).href);
-      label.textContent = "تم النسخ";
-      status.textContent = "تم نسخ رابط الصفحة";
+      label.textContent = say("تم النسخ", "Copied");
+      status.textContent = say("تم نسخ رابط الصفحة", "Page link copied");
     } catch {
-      label.textContent = "تعذّر النسخ";
-      status.textContent = "تعذّر نسخ رابط الصفحة";
+      label.textContent = say("تعذّر النسخ", "Couldn’t copy");
+      status.textContent = say("تعذّر نسخ رابط الصفحة", "Couldn’t copy the page link");
     }
     reset = setTimeout(() => {
-      label.textContent = "نسخ الرابط";
+      label.textContent = say("نسخ الرابط", "Copy link");
       status.textContent = "";
     }, 2400);
   });
@@ -76,11 +78,11 @@ if (handle && navigator.clipboard?.writeText) {
     clearTimeout(back);
     try {
       await navigator.clipboard.writeText(name);
-      shown.textContent = "تم النسخ";
-      status.textContent = "تم نسخ اسم المستخدم";
+      shown.textContent = say("تم النسخ", "Copied");
+      status.textContent = say("تم نسخ اسم المستخدم", "Username copied");
     } catch {
-      shown.textContent = "تعذّر النسخ";
-      status.textContent = "تعذّر نسخ اسم المستخدم";
+      shown.textContent = say("تعذّر النسخ", "Couldn’t copy");
+      status.textContent = say("تعذّر نسخ اسم المستخدم", "Couldn’t copy the username");
     }
     back = setTimeout(() => {
       shown.textContent = name;
