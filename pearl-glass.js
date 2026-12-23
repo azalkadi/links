@@ -1,8 +1,14 @@
-import { pearlPicture, paintPearls } from "./gulf-pearls.js?v=3";
+import { pearlPicture, paintPearls, softenPearls } from "./gulf-pearls.js?v=5";
+
+softenPearls();
 
 const field = document.querySelector("#pearl-field");
 const surface = document.querySelector("#glass-stage");
 const background = field.getContext("2d");
+// An iPhone scrolls the page without waiting for scripts, so the glass canvas is as tall as the page and
+// scrolls with it. What it bends is painted here: the pearls where the screen has them right now.
+const scene = document.createElement("canvas");
+const sceneContext = scene.getContext("2d");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const transparency = matchMedia("(prefers-reduced-transparency: reduce)");
 const contrast = matchMedia("(prefers-contrast: more)");
@@ -28,7 +34,7 @@ function paintBackground(width, height, scale, time) {
   glow.addColorStop(1, "rgba(255,255,255,0)");
   background.fillStyle = glow;
   background.fillRect(0, 0, width, height);
-  background.globalAlpha = .45;
+  background.globalAlpha = .12; // out of focus and barely there
   paintPearls(background, width, height, time, motion.matches);
   background.globalAlpha = 1;
   // iPhone's Safari paints its bars in one solid colour: fade the art into that colour so there is no edge
@@ -43,9 +49,23 @@ function paintBackground(width, height, scale, time) {
   }
 }
 
+/** Sizes the glass canvas to the page and paints what is behind it. */
+function paintScene(pixelWidth, height, scale) {
+  const tall = Math.ceil(document.body.getBoundingClientRect().height);
+  const pixelHeight = Math.max(1, Math.round(tall * scale));
+  if (scene.width !== pixelWidth || scene.height !== pixelHeight) [scene.width, scene.height] = [pixelWidth, pixelHeight];
+  surface.style.blockSize = `${tall}px`;
+  sceneContext.fillStyle = BAR;
+  sceneContext.fillRect(0, 0, pixelWidth, pixelHeight);
+  sceneContext.drawImage(field, 0, scrollY * scale, pixelWidth, height * scale);
+  return [pixelWidth, pixelHeight];
+}
+
 function syncGlass() {
   for (const node of nodes) {
-    const { x, y, width, height } = node.getBoundingClientRect();
+    const box = node.getBoundingClientRect();
+    const { width, height } = box;
+    const x = box.x + scrollX, y = box.y + scrollY; // the place on the page, which scrolling leaves alone
     let current = pieces.get(node);
     if (current && Math.abs(current.width - width) > .5) {
       glass.remove(current.id);
@@ -68,17 +88,20 @@ function syncGlass() {
       continue;
     }
     const tool = node.dataset.glass === "tool";
-    // squares are rounder than the hub tiles, as asked; a wide card takes its own CSS corner
-    const radius = tool ? -1 : node.dataset.glass === "card" ? parseFloat(getComputedStyle(node).borderTopLeftRadius) : width * 0.3;
-    const id = glass.add(x, y, width, height, radius, "clear", 0, tool, false, -1, 0);
+    const inner = node.dataset.glass === "inner"; // a button sitting on another piece of glass
+    // squares and the card take their corner from the page's CSS, so they always match
+    const radius = tool ? -1 : parseFloat(getComputedStyle(node).borderTopLeftRadius);
+    const button = tool || inner;
+    const id = glass.add(x, y, width, height, radius, "clear", 0, button, false, -1, inner ? 1 : 0);
     glass.setFrost(id, frost);
     glass.setToneAmount(id, 0.4);
     glass.setTintStrength(id, 0.4);
-    glass.setRefraction(id, tool ? 1.7 : 1.1); // gentle, so what shows inside a square lines up with what is behind it
-    glass.setBevel(id, tool ? 11 : 9);
-    if (node.dataset.tint) glass.setStain(id, parseInt(node.dataset.tint, 16), .38); // tinted glass, after the strength set above
-    if (tool) {
+    glass.setRefraction(id, button ? 1.7 : 1.1); // gentle, so what shows inside a square lines up with what is behind it
+    glass.setBevel(id, button ? 11 : 9);
+    if (node.dataset.tint) glass.setStain(id, parseInt(node.dataset.tint, 16), inner ? .85 : .38); // tinted glass, after the strength set above // tinted glass, after the strength set above
+    if (button) {
       glass.setKeepClear(id);
+      if (inner) glass.setEdge(id, 0.14, 0.5); // a lit rim, or it is lost on the card's glass
     } else {
       
       glass.setShadow(id, 0.12, 14, 5);
@@ -129,14 +152,15 @@ async function render(time) {
     if (resized) [field.width, field.height] = pixels;
     paintBackground(width, height, scale, time);
     if (glass) {
-      const size = pixels.join();
+      const whole = paintScene(pixels[0], height, scale);
+      const size = whole.join();
       if (size !== inputSize) {
-        [surface.width, surface.height] = pixels;
-        const image = await createImageBitmap(field);
-        try { glass.setContent(image, ...pixels, scale); } finally { image.close(); }
+        [surface.width, surface.height] = whole;
+        const image = await createImageBitmap(scene);
+        try { glass.setContent(image, ...whole, scale); } finally { image.close(); }
         inputSize = size;
       } else {
-        glass.setBackdrop(field);
+        glass.setBackdrop(scene);
       }
       applyPreferences();
       syncGlass();
@@ -174,6 +198,8 @@ surface.hidden = true;
 wake();
 void startGlass();
 window.addEventListener("resize", wake);
+window.addEventListener("hashchange", wake);
+window.addEventListener("popstate", wake);
 new ResizeObserver(wake).observe(document.body);
 document.fonts?.ready.then(wake);
 window.addEventListener("scroll", wake, { passive: true });

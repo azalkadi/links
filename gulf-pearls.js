@@ -2,15 +2,29 @@
  * at its borders. They go round the frame, never across the middle where the page is. He can still pick one up;
  * let go and it floats back to its place on the frame. */
 /**
- * The pearl is one picture (pearl.webp, painted once in Chrome on the PC), so every phone shows the same pearl.
- * Painting it in the visitor's browser broke on iPhone: Safari ignores the canvas blur and drew hard rings.
+ * The Hub's three photographed pearls (22 Dec 2026), the same picture on every phone.
+ * Painting them in the visitor's browser broke on iPhone: Safari ignores the canvas blur and drew hard rings.
  */
-export const pearlPicture = new Image();
-pearlPicture.src = new URL("./pearl.webp", import.meta.url).href;
+const picture = (name) => {
+    const image = new Image();
+    image.src = new URL(`./pearl-${name}.webp`, import.meta.url).href;
+    return image;
+};
+const PHOTOS = { ivory: picture("warm-ivory"), blush: picture("rose-blush"), champagne: picture("golden-champagne") };
+/** `decode()` resolves once all three are ready. */
+export const pearlPicture = { decode: () => Promise.all(Object.values(PHOTOS).map((image) => image.decode())) };
+let spread = 1; // the blurred pictures have room round the pearl for the blur
+/** The same three, out of focus (for a page that wants them barely there). */
+export function softenPearls() {
+    PHOTOS.ivory.src = new URL("./pearl-warm-ivory-soft.webp", import.meta.url).href;
+    PHOTOS.blush.src = new URL("./pearl-rose-blush-soft.webp", import.meta.url).href;
+    PHOTOS.champagne.src = new URL("./pearl-golden-champagne-soft.webp", import.meta.url).href;
+    spread = 400 / 256;
+}
 const PEARLS = [
-    { kind: "pearl", u: .02, size: .4, sink: .1 },
-    { kind: "pearl", u: .36, size: .32, sink: .14 },
-    { kind: "pearl", u: .7, size: .36, sink: .06 },
+    { photo: "ivory", u: .02, size: .4, sink: .1 },
+    { photo: "blush", u: .36, size: .32, sink: .14 },
+    { photo: "champagne", u: .7, size: .36, sink: .06 },
 ].map((p) => ({ ...p, x: 0, y: 0, r: 0, turn: 0, spin: .06 }));
 let W = 0, H = 0, then = 0;
 let held = null;
@@ -98,15 +112,13 @@ export function paintPearls(g, width, height, now, calm) {
     then = now;
     if (dt > 0)
         step(dt, calm);
-    if (!pearlPicture.complete || !pearlPicture.naturalWidth)
-        return;
     g.imageSmoothingEnabled = true;
     g.imageSmoothingQuality = "high";
     for (const p of PEARLS) {
-        const d = p.r * 2.56;
-        g.save();
-        g.translate(p.x, p.y);
-        g.drawImage(pearlPicture, -d / 2, -d / 2, d, d);
-        g.restore();
+        const image = PHOTOS[p.photo];
+        if (!image.complete || !image.naturalWidth)
+            continue;
+        const half = p.r * spread;
+        g.drawImage(image, p.x - half, p.y - half, half * 2, half * 2);
     }
 }

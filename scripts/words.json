@@ -1,0 +1,74 @@
+[
+ {
+  "file": "title",
+  "text": "تعرّف على بلدي السعودية",
+  "dir": "display",
+  "size": 25,
+  "fill": "#ffffff"
+ },
+ {
+  "file": "subtitle",
+  "text": "من ظهور الإسلام إلى آخر حاكم في السعودية الثالثة",
+  "dir": "sansm",
+  "size": 13,
+  "fill": "#e4e4ea"
+ },
+ {
+  "file": "place",
+  "text": "حي الطريف، الدرعية",
+  "dir": "sans",
+  "size": 12.5,
+  "fill": "#ffffff"
+ },
+ {
+  "file": "chapters",
+  "text": "المحطات",
+  "dir": "sans",
+  "size": 17,
+  "fill": "#ffffff"
+ },
+ {
+  "file": "overlap",
+  "text": "التاريخ",
+  "dir": "sans",
+  "size": 17,
+  "fill": "#ffffff"
+ },
+ {
+  "file": "rulers",
+  "text": "الحكام",
+  "dir": "sans",
+  "size": 17,
+  "fill": "#ffffff"
+ },
+ {
+  "file": "sources",
+  "text": "المصادر",
+  "dir": "sans",
+  "size": 17,
+  "fill": "#ffffff"
+ },
+ {
+  "file": "logo",
+  "dir": "black",
+  "size": 40,
+  "parts": [
+   {
+    "text": "مســــــــاحة",
+    "fill": "#c4c5d0"
+   },
+   {
+    "text": "عزيز",
+    "fill": "#ffffff"
+   }
+  ]
+ },
+ {
+  "file": "oneuser",
+  "dir": "display",
+  "size": 19,
+  "width": 225,
+  "fill": "#c4c5d0",
+  "text": "ي~وزر واح~د للك~ل"
+ }
+]

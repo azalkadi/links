@@ -102,7 +102,7 @@ export async function createBar({ LiquidGlass, backdrop, surface, requestFrame }
     const g = content.getContext("2d");
     const ratio = backdrop.width / backdrop.getBoundingClientRect().width;
     for (const layer of [backdrop, surface]) {
-      if (!layer.hidden) g.drawImage(layer, 0, area.top * ratio, area.width * ratio, area.height * ratio, 0, 0, width, height);
+      if (!layer.hidden) g.drawImage(layer, 0, (area.top - layer.getBoundingClientRect().top) * ratio, area.width * ratio, area.height * ratio, 0, 0, width, height);
     }
     const key = [scrollY, width, height, version].join();
     if (key !== pageKey) {

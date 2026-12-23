@@ -21,6 +21,10 @@
 body { margin: 0; padding-block-start: env(safe-area-inset-top); isolation: isolate; background: var(--bg); color: var(--ink); line-height: 1.65; }
 .atlas-liquid-scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 body > :is(main, footer, .site-head) { position: relative; z-index: 1; }
+/* the glass and the cover photo under it are part of the page, so an iPhone scrolls them with the words (glass.mjs) */
+#atlas-glass.atlas-liquid-scene { position: absolute; inset: 0 auto auto 0; }
+.atlas-cover { display: none; position: absolute; z-index: 0; overflow: hidden; border-radius: var(--radius); pointer-events: none; }
+html[data-atlas-liquid] .atlas-cover { display: block; }
 body { background-image: radial-gradient(circle at 12% 102%, #7882ff1a, transparent 62%); background-attachment: fixed; }
 img { display: block; max-inline-size: 100%; }
 a { color: inherit; }
@@ -114,7 +118,9 @@ h1, h2, h3 { line-height: 1.26; }
   background: #1d1d23;
   color: #ffffff;
 }
+.atlas-cover img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: center 55%; }
 .hero > img { position: absolute; inset: 0; z-index: -2; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: center 55%; }
+.atlas-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(275deg, #111215f7, #111215dc 26%, #11121587 61%, #1112150e 100%); }
 .hero::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(275deg, #111215f7, #111215dc 26%, #11121587 61%, #1112150e 100%); }
 .hero-copy { max-inline-size: 39rem; }
 .hero-flag { inline-size: 48px; block-size: 32px; object-fit: cover; border-radius: 4px; margin-block-end: 12px; }
@@ -262,8 +268,8 @@ footer { display: flex; gap: 20px; justify-content: space-between; padding-block
   .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .hero-actions a { justify-content: center; padding-inline: 8px; }
   .hero-actions .primary { grid-column: 1 / -1; }
-  .hero::after { background: linear-gradient(0deg, #111215fa 6%, #111215d4 46%, #1112151c 100%); }
-  .hero > img { object-position: 42% center; }
+  .hero::after, .atlas-cover::after { background: linear-gradient(0deg, #111215fa 6%, #111215d4 46%, #1112151c 100%); }
+  .hero > img, .atlas-cover img { object-position: 42% center; }
   .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .axis span[data-edge=""] { display: none; }
   .filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }

@@ -1,4 +1,4 @@
-import { pearlPicture, paintPearls } from "../gulf-pearls.js?v=3";
+import { pearlPicture, paintPearls } from "../gulf-pearls.js?v=4";
 import { createBar } from "./bar.mjs";
 
 const surface = document.querySelector("#atlas-glass");
@@ -19,6 +19,20 @@ surface.before(backdrop);
 const context = backdrop.getContext("2d");
 const hero = document.querySelector(".hero");
 const photo = hero.querySelector(":scope > img");
+
+// An iPhone scrolls the page without waiting for scripts, so glass held still on the screen and redrawn
+// trails behind the words. The glass canvas therefore sits in the page, two screens tall, and scrolls with
+// it; it only moves (and repaints) as the screen nears one of its edges. What it bends is painted here,
+// and the cover photo gets a copy in the page, under the glass.
+const scene = document.createElement("canvas");
+const sceneContext = scene.getContext("2d");
+const cover = document.createElement("div");
+cover.className = "atlas-cover";
+cover.setAttribute("aria-hidden", "true");
+cover.append(photo.cloneNode());
+surface.before(cover);
+let anchor = 0; // where the glass canvas starts, down the page
+let tall = 0;
 
 // Which piece of the UI kit each part of the page is. The tab bar has its own glass (bar.mjs).
 const KINDS = [
@@ -41,27 +55,58 @@ let last = 0;
 let inputSize = "";
 let appearance = "";
 
-/** The cover photo and its shade, painted where the page has them, so the buttons on it can bend it. */
-function paintHero(width, height) {
+/** The cover photo and its shade, painted where the glass canvas has them, so the buttons on it can bend it. */
+function paintHero(shift) {
   const box = hero.getBoundingClientRect();
-  if (!photo.complete || !photo.naturalWidth || box.bottom < 0 || box.top > height || box.right < 0 || box.left > width) return;
+  const top = box.top + shift, bottom = box.bottom + shift;
+  if (!photo.complete || !photo.naturalWidth || bottom < 0 || top > tall) return;
   const [px, py] = getComputedStyle(photo).objectPosition.split(" ").map((value) => parseFloat(value) / 100);
-  const cover = Math.max(box.width / photo.naturalWidth, box.height / photo.naturalHeight);
-  const w = box.width / cover, h = box.height / cover;
-  context.save();
-  context.beginPath();
-  context.roundRect(box.left, box.top, box.width, box.height, parseFloat(getComputedStyle(hero).borderTopLeftRadius) || 0);
-  context.clip();
-  context.drawImage(photo, (photo.naturalWidth - w) * px, (photo.naturalHeight - h) * py, w, h, box.left, box.top, box.width, box.height);
+  const fit = Math.max(box.width / photo.naturalWidth, box.height / photo.naturalHeight);
+  const w = box.width / fit, h = box.height / fit;
+  sceneContext.save();
+  sceneContext.beginPath();
+  sceneContext.roundRect(box.left, top, box.width, box.height, parseFloat(getComputedStyle(hero).borderTopLeftRadius) || 0);
+  sceneContext.clip();
+  sceneContext.drawImage(photo, (photo.naturalWidth - w) * px, (photo.naturalHeight - h) * py, w, h, box.left, top, box.width, box.height);
   const shade = narrow.matches
-    ? context.createLinearGradient(0, box.bottom, 0, box.top)
-    : context.createLinearGradient(box.right, 0, box.left, 0);
+    ? sceneContext.createLinearGradient(0, bottom, 0, top)
+    : sceneContext.createLinearGradient(box.right, 0, box.left, 0);
   for (const [at, color] of narrow.matches
     ? [[.06, "#111215fa"], [.46, "#111215d4"], [1, "#1112151c"]]
     : [[0, "#111215f7"], [.26, "#111215dc"], [.61, "#11121587"], [1, "#1112150e"]]) shade.addColorStop(at, color);
-  context.fillStyle = shade;
-  context.fillRect(box.left, box.top, box.width, box.height);
-  context.restore();
+  sceneContext.fillStyle = shade;
+  sceneContext.fillRect(box.left, top, box.width, box.height);
+  sceneContext.restore();
+}
+
+/** Keeps the glass canvas around the screen, and puts the photo's copy under the real one's words. */
+function placeSurface() {
+  const view = innerHeight;
+  const flow = Math.max(view, Math.ceil(document.body.getBoundingClientRect().height));
+  if (!tall || tall > flow || tall < Math.min(flow, view * 1.6) || tall > view * 2.6) tall = Math.round(Math.min(flow, view * 2));
+  const near = view * .25;
+  if (anchor + tall > flow || (anchor > 0 && scrollY - anchor < near) || (anchor + tall < flow && anchor + tall - scrollY - view < near))
+    anchor = Math.round(Math.max(0, Math.min(flow - tall, scrollY - (tall - view) / 2)));
+  surface.style.top = `${anchor}px`;
+  surface.style.height = `${tall}px`;
+  const box = hero.getBoundingClientRect();
+  Object.assign(cover.style, { top: `${box.top + scrollY}px`, left: `${box.left + scrollX}px`, width: `${box.width}px`, height: `${box.height}px` });
+}
+
+/** What the glass bends: the page's background as the screen has it now, and the cover photo. */
+function drawScene(width, scale) {
+  const pixelWidth = Math.max(1, Math.round(width * scale));
+  const pixelHeight = Math.max(1, Math.round(tall * scale));
+  if (scene.width !== pixelWidth || scene.height !== pixelHeight) {
+    scene.width = pixelWidth;
+    scene.height = pixelHeight;
+  }
+  const shift = scrollY - anchor;
+  sceneContext.setTransform(scale, 0, 0, scale, 0, 0);
+  sceneContext.fillStyle = BAR;
+  sceneContext.fillRect(0, 0, width, tall);
+  sceneContext.drawImage(backdrop, 0, shift, width, backdrop.getBoundingClientRect().height);
+  paintHero(shift);
 }
 
 function drawBackdrop(width, height, scale, time) {
@@ -86,7 +131,6 @@ function drawBackdrop(width, height, scale, time) {
     context.fillStyle = fade;
     context.fillRect(0, Math.min(edge, inner), width, reach);
   }
-  if (root.hasAttribute("data-atlas-liquid")) paintHero(width, height);
 }
 
 /** The UI kit's settings for each piece (components/globalized/glass/glass.ts in the Hub). */
@@ -114,12 +158,15 @@ function dress(id, kind) {
   }
 }
 
-function syncPanes(width, height) {
+function syncPanes(width) {
+  const top = surface.getBoundingClientRect().top; // pieces are placed on the canvas, so scrolling leaves them alone
   for (const pane of panes) {
-    const { x, y, width: w, height: h } = pane.getBoundingClientRect();
+    const box = pane.getBoundingClientRect();
+    const { x, width: w, height: h } = box;
+    const y = box.y - top;
     const disclosureParent = pane.matches("summary") ? pane.parentElement.parentElement : pane;
     const hiddenByDisclosure = disclosureParent?.closest("details:not([open])");
-    const visible = !hiddenByDisclosure && w > 1 && h > 1 && x < width && x + w > 0 && y < height && y + h > 0;
+    const visible = !hiddenByDisclosure && w > 1 && h > 1 && x < width && x + w > 0 && y < tall && y + h > 0;
     let item = active.get(pane);
     if (!visible) {
       if (item) glass.remove(item.id);
@@ -135,8 +182,8 @@ function syncPanes(width, height) {
       dress(id, kind);
       item = { id, x, y, w, h };
       active.set(pane, item);
-    } else if (held?.item !== item && (item.x !== x || item.y !== y || item.w !== w || item.h !== h)) {
-      glass.place(item.id, x, y, w, h); // at once: a scrolled piece must not lag behind its words
+    } else if (held?.item !== item && !([x - item.x, y - item.y, w - item.w, h - item.h].every((off) => Math.abs(off) < .5))) {
+      glass.place(item.id, x, y, w, h); // at once: a moved piece must not lag behind its words
       Object.assign(item, { x, y, w, h });
     }
   }
@@ -156,33 +203,36 @@ function requestFrame() {
   if (!drawing && !frameId && !document.hidden) frameId = requestAnimationFrame(render);
 }
 
-async function drawGlass(width, height, scale, pixelWidth, pixelHeight, dt) {
+async function drawGlass(width, scale, dt) {
   if (transparency.matches || contrast.matches) {
     root.removeAttribute("data-atlas-liquid");
     surface.hidden = true;
     return false;
   }
   surface.hidden = false;
+  placeSurface();
+  drawScene(width, scale);
+  const { width: pixelWidth, height: pixelHeight } = scene;
   const size = [pixelWidth, pixelHeight, scale].join();
   if (size !== inputSize) {
     surface.width = pixelWidth;
     surface.height = pixelHeight;
-    const image = await createImageBitmap(backdrop);
+    const image = await createImageBitmap(scene);
     try { glass.setContent(image, pixelWidth, pixelHeight, scale); } finally { image.close(); }
     inputSize = size;
   } else {
-    glass.setBackdrop(backdrop);
+    glass.setBackdrop(scene);
   }
   if (appearance !== String(motion.matches)) {
     glass.setAppearance(T, true, false, false, motion.matches);
     glass.setPhysics(!motion.matches);
     appearance = String(motion.matches);
   }
-  syncPanes(width, height);
+  syncPanes(width);
   const moving = glass.frame(dt);
   if (!root.hasAttribute("data-atlas-liquid")) {
     root.setAttribute("data-atlas-liquid", "");
-    dirty = true; // one more pass, now with the photo on the backdrop
+    dirty = true; // one more pass, now that the photo's copy is showing
   }
   return moving;
 }
@@ -203,7 +253,7 @@ async function render(time) {
       backdrop.height = pixelHeight;
     }
     drawBackdrop(width, height, scale, time);
-    if (glass && await drawGlass(width, height, scale, pixelWidth, pixelHeight, dt)) dirty = true;
+    if (glass && await drawGlass(width, scale, dt)) dirty = true;
     if (bar && await bar.frame(dt)) dirty = true;
   } catch {
     bar?.stop();

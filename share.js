@@ -40,3 +40,58 @@ window.addEventListener("wheel", event => {
 window.addEventListener("keydown", event => {
   if ((event.ctrlKey || event.metaKey) && ["Equal", "Minus", "NumpadAdd", "NumpadSubtract"].includes(event.code)) event.preventDefault();
 });
+
+// «تبرّع» opens the choices in place of the front page; the phone's back gesture closes them
+const home = document.getElementById("home");
+const donate = document.getElementById("donate");
+if (home && donate) {
+  let openedHere = false;
+  const show = () => {
+    const giving = location.hash === "#donate";
+    home.hidden = giving;
+    donate.hidden = !giving;
+    window.scrollTo(0, 0);
+  };
+  document.querySelector(".give").addEventListener("click", () => { openedHere = true; });
+  donate.querySelector(".back").addEventListener("click", (event) => {
+    event.preventDefault();
+    if (openedHere) history.back();
+    else {
+      history.replaceState(null, "", location.pathname + location.search);
+      show();
+    }
+  });
+  window.addEventListener("hashchange", show);
+  window.addEventListener("popstate", show);
+  show();
+}
+
+// a tap on the username copies it
+const handle = document.querySelector(".handle-copy");
+if (handle && navigator.clipboard?.writeText) {
+  const shown = handle.querySelector("b") ?? handle; // the name itself changes to «تم النسخ»
+  const name = shown.textContent.trim();
+  let back;
+  handle.addEventListener("click", async () => {
+    clearTimeout(back);
+    try {
+      await navigator.clipboard.writeText(name);
+      shown.textContent = "تم النسخ";
+      status.textContent = "تم نسخ اسم المستخدم";
+    } catch {
+      shown.textContent = "تعذّر النسخ";
+      status.textContent = "تعذّر نسخ اسم المستخدم";
+    }
+    back = setTimeout(() => {
+      shown.textContent = name;
+      status.textContent = "";
+    }, 2000);
+  });
+}
+
+// This PC only: the Hub's Arabic font, so the preview reads like the iPhone does. Apple's file is never published.
+if (location.hostname === "127.0.0.1") {
+  fetch("./history/local/sf-arabic.wasm").then((file) => file.ok ? file.arrayBuffer() : Promise.reject()).then((bytes) =>
+    new FontFace("Hub Arabic", bytes, { weight: "100 900", unicodeRange: "U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF" }).load()
+  ).then((face) => document.fonts.add(face), () => {});
+}
