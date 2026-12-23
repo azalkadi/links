@@ -77,6 +77,34 @@ const chapters = historyChapters.map(({ id, label, range }) => {
   </section>`;
 }).join("");
 
+// not a king, so not in the rulers data: the Prime Minister stands in the same list, after the King
+const primeMinister = {
+  "id": "crown-prince",
+  "name": "صاحب السمو الملكي الأمير محمد بن سلمان آل سعود",
+  "headline": "ولي العهد رئيس مجلس الوزراء",
+  "dates": "ولي العهد منذ ٢١ يونيو ٢٠١٧م",
+  "highlights": [
+    "بويع وليًا للعهد في قصر الصفا بمكة المكرمة في ٢١ يونيو ٢٠١٧م.",
+    "عُيّن رئيسًا لمجلس الوزراء بأمر ملكي في ٢٧ سبتمبر ٢٠٢٢م.",
+    "يقود برامج رؤية السعودية ٢٠٣٠ لتنويع الاقتصاد وتحسين الخدمات."
+  ],
+  "portrait": "crown",
+  "sources": [
+    {
+      "label": "واس · الدعوة إلى البيعة في قصر الصفا",
+      "url": "https://www.spa.gov.sa/w432217"
+    },
+    {
+      "label": "سعوديبيديا · محمد بن سلمان بن عبدالعزيز",
+      "url": "https://saudipedia.com/محمد-بن-سلمان-بن-عبدالعزيز"
+    },
+    {
+      "label": "رؤية السعودية ٢٠٣٠ · نبذة تعريفية",
+      "url": "https://www.vision2030.gov.sa/ar/overview"
+    }
+  ]
+};
+
 function rulerHtml(ruler, flag, alternate = false) {
   const link = `#ruler-${ruler.id}`;
   const key = extra.portraits[ruler.id] ?? ruler.portrait;
@@ -86,7 +114,7 @@ function rulerHtml(ruler, flag, alternate = false) {
     <details data-detail>
       <summary data-atlas-pane>
         <span class="ruler-portrait" aria-hidden="true">${portrait ? `<img src="./media/${portrait.image}" alt="" width="72" height="72" loading="lazy">` : `<span>${openingYear}</span>`}</span>
-        <span class="station-label"><strong>${escape(ruler.name)}</strong><span class="station-place">${escape(ruler.headline)}</span><span class="ruler-dates">${escape(ruler.dates)}</span></span>
+        <span class="station-label">${ruler.id === "king-salman" ? `<span class="now-badge">الملك الحالي</span>` : ""}<strong>${escape(ruler.name)}</strong><span class="station-place">${escape(ruler.headline)}</span><span class="ruler-dates">${escape(ruler.dates)}</span></span>
         <i class="chevron" aria-hidden="true"></i>
         <img class="card-flag" src="./media/${flag}" alt="" width="24" height="16" loading="lazy">
       </summary>
@@ -109,7 +137,7 @@ const rulers = `<section class="explorer ruler-guide" id="rulers" aria-labelledb
   ${saudiRulerGroups.map(({ id, title, range, introduction, rulers, transitions }) => `<section class="chapter" id="rulers-${id}">
     <header class="chapter-heading"><h3>${escape(title)}</h3><span>${escape(range)}</span></header>
     ${introduction ? `<p class="ruler-intro">${escape(introduction)}</p>` : ""}
-    <div class="chapter-list">${rulers.map((ruler) => rulerHtml(ruler, extra.flags[id])).join("")}</div>
+    <div class="chapter-list">${(rulers.some((ruler) => ruler.id === "king-salman") ? [...rulers, primeMinister] : rulers).map((ruler) => rulerHtml(ruler, extra.flags[id])).join("")}</div>
     ${transitions ? `<details class="ruler-transitions"><summary>فترات انتقالية ومتنازع عليها</summary><div class="chapter-list">${transitions.map((ruler) => rulerHtml(ruler, extra.flags[id], true)).join("")}</div></details>` : ""}
   </section>`).join("")}
 </section>`;
@@ -144,7 +172,7 @@ await writeFile(new URL("../history/index.html", import.meta.url), `<!doctype ht
 <body id="top">
   <canvas id="atlas-glass" class="atlas-liquid-scene" aria-hidden="true" hidden></canvas>
   <a class="skip" href="#chapters">انتقل إلى المحطات</a>
-  <header class="site-head"><div class="wrap"><a class="brand" href="../"><img src="../icon.png" alt="" width="32" height="32"><img class="mark" src="../words/logo.png?v=3" width="132" height="30" alt="مساحة عزيز"></a><a class="lang-link" href="./en.html" lang="en">English</a></div></header>
+  <header class="site-head"><div class="wrap"><a class="brand" href="../"><img src="../icon.png" alt="" width="32" height="32"><img class="mark" src="../words/logo.png?v=3" width="132" height="30" alt="مساحة عزيز"></a><a class="lang-link" href="./en.html" lang="en" aria-label="English">EN</a></div></header>
   <nav class="atlas-nav wrap" aria-label="أقسام محطات تعاقب الحكم">
     <div class="atlas-nav-links">
       <a href="#top" aria-current="location">البداية</a>
@@ -152,7 +180,6 @@ await writeFile(new URL("../history/index.html", import.meta.url), `<!doctype ht
       <a href="#rulers">الأئمة والملوك</a>
       <a href="#sources">المصادر</a>
     </div>
-    <div class="atlas-hint" role="status" hidden><p>من الشريط تحت توصل للي تبيه</p><button type="button">تمام</button></div>
   </nav>
   <main class="wrap">
     <header class="hero">
@@ -164,6 +191,7 @@ await writeFile(new URL("../history/index.html", import.meta.url), `<!doctype ht
     <section class="picks" aria-labelledby="picks-title"><h2 id="picks-title">ابدأ بسؤال</h2>
       <div class="pick-grid">${picks.map(({ id, question }) => `<a href="${href(id)}" data-atlas-pane><span>${escape(find(id).place)}</span><strong>${escape(question)}</strong><i aria-hidden="true">↖</i></a>`).join("")}</div>
     </section>
+    <p class="use-bar">تنقّل من الشريط تحت، أو اسحب يمين ويسار <span aria-hidden="true">↓</span></p>
     ${chart}
     <section class="explorer" id="chapters">
       <header class="explorer-heading"><h2>كل المحطات</h2><a href="#overlap">↥ إلى الخريطة</a></header>

@@ -23,7 +23,8 @@ function show(language) {
   root.lang = english ? "en" : "ar";
   root.dir = english ? "ltr" : "rtl";
   document.title = english ? "Aziz Space" : title;
-  button.textContent = english ? "العربية" : "English";
+  button.textContent = english ? "ع" : "EN";
+  button.setAttribute("aria-label", english ? "العربية" : "English");
   button.lang = english ? "ar" : "en";
   window.dispatchEvent(new Event("resize")); // the glass redraws where things moved
 }

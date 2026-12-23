@@ -17,7 +17,7 @@
 <body id="top">
   <canvas id="atlas-glass" class="atlas-liquid-scene" aria-hidden="true" hidden></canvas>
   <a class="skip" href="#chapters">انتقل إلى المحطات</a>
-  <header class="site-head"><div class="wrap"><a class="brand" href="../"><img src="../icon.png" alt="" width="32" height="32"><img class="mark" src="../words/logo.png?v=3" width="132" height="30" alt="مساحة عزيز"></a><a class="lang-link" href="./en.html" lang="en">English</a></div></header>
+  <header class="site-head"><div class="wrap"><a class="brand" href="../"><img src="../icon.png" alt="" width="32" height="32"><img class="mark" src="../words/logo.png?v=3" width="132" height="30" alt="مساحة عزيز"></a><a class="lang-link" href="./en.html" lang="en" aria-label="English">EN</a></div></header>
   <nav class="atlas-nav wrap" aria-label="أقسام محطات تعاقب الحكم">
     <div class="atlas-nav-links">
       <a href="#top" aria-current="location">البداية</a>
@@ -25,7 +25,6 @@
       <a href="#rulers">الأئمة والملوك</a>
       <a href="#sources">المصادر</a>
     </div>
-    <div class="atlas-hint" role="status" hidden><p>من الشريط تحت توصل للي تبيه</p><button type="button">تمام</button></div>
   </nav>
   <main class="wrap">
     <header class="hero">
@@ -37,6 +36,7 @@
     <section class="picks" aria-labelledby="picks-title"><h2 id="picks-title">ابدأ بسؤال</h2>
       <div class="pick-grid"><a href="#history-hijra" data-atlas-pane><span>مكة ← المدينة المنورة</span><strong>كيف صارت المدينة مركز الحكم؟</strong><i aria-hidden="true">↖</i></a><a href="#history-fatimids" data-atlas-pane><span>إفريقية، ثم القاهرة ومكة</span><strong>كيف تنافست بغداد والقاهرة على مكة؟</strong><i aria-hidden="true">↖</i></a><a href="#history-diriyah" data-atlas-pane><span>شرق الجزيرة ← وادي حنيفة</span><strong>ليش تأسيس الدرعية محطة مستقلة؟</strong><i aria-hidden="true">↖</i></a><a href="#history-unification" data-atlas-pane><span>الرياض عاصمة المملكة</span><strong>وش تغيّر في ٢٣ سبتمبر ١٩٣٢؟</strong><i aria-hidden="true">↖</i></a></div>
     </section>
+    <p class="use-bar">تنقّل من الشريط تحت، أو اسحب يمين ويسار <span aria-hidden="true">↓</span></p>
     <figure class="atlas-map" id="overlap" data-atlas-pane>
   <figcaption><div><h2>تداخل الحكم والنفوذ</h2><p>من ٧٥٠ إلى ١٩٣٢م. اختر مسارًا لفتح محطته وعلاقة الحكم المحلي بالقوى الخارجية.</p></div><div class="legend"><span>مدة حكم</span><span data-external>نفوذ خارجي</span></div></figcaption>
   <div class="axis" aria-hidden="true"><div><span data-edge="start" style="inset-inline-start:0%">٧٥٠</span><span data-edge="" style="inset-inline-start:21.150592216582066%">١٠٠٠</span><span data-edge="" style="inset-inline-start:42.30118443316413%">١٢٥٠</span><span data-edge="" style="inset-inline-start:63.45177664974619%">١٥٠٠</span><span data-edge="" style="inset-inline-start:84.60236886632826%">١٧٥٠</span><span data-edge="end" style="inset-inline-start:100%">١٩٣٢</span></div></div>
@@ -1478,7 +1478,7 @@
     <details data-detail>
       <summary data-atlas-pane>
         <span class="ruler-portrait" aria-hidden="true"><img src="./media/salman.webp" alt="" width="72" height="72" loading="lazy"></span>
-        <span class="station-label"><strong>خادم الحرمين الشريفين الملك سلمان بن عبدالعزيز آل سعود</strong><span class="station-place">ملامح التحوّل المؤسسي في العهد الحالي</span><span class="ruler-dates">من ٢٣ يناير ٢٠١٥م</span></span>
+        <span class="station-label"><span class="now-badge">الملك الحالي</span><strong>خادم الحرمين الشريفين الملك سلمان بن عبدالعزيز آل سعود</strong><span class="station-place">ملامح التحوّل المؤسسي في العهد الحالي</span><span class="ruler-dates">من ٢٣ يناير ٢٠١٥م</span></span>
         <i class="chevron" aria-hidden="true"></i>
         <img class="card-flag" src="./media/saudi-flag.webp" alt="" width="24" height="16" loading="lazy">
       </summary>
@@ -1493,6 +1493,27 @@
         
         <div class="source-list"><h3>المصادر</h3><ul><li><a href="https://saudipedia.com/سلمان-بن-عبدالعزيز-آل-سعود" target="_blank" rel="noreferrer">سعوديبيديا · سلمان بن عبدالعزيز آل سعود</a></li><li><a href="https://saudipedia.com/يوم-التأسيس-السعودي" target="_blank" rel="noreferrer">سعوديبيديا · يوم التأسيس السعودي</a></li><li><a href="https://saudipedia.com/الخط-الزمني-لقيادة-المرأة-للسيارة-في-السعودية" target="_blank" rel="noreferrer">سعوديبيديا · الخط الزمني لقيادة المرأة للسيارة في السعودية</a></li><li><a href="https://www.vision2030.gov.sa/ar/overview" target="_blank" rel="noreferrer">رؤية السعودية ٢٠٣٠ · نبذة تعريفية</a></li></ul></div>
         <div class="station-actions"><a data-copy href="#ruler-king-salman">رابط البطاقة <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </details>
+  </article><article class="station ruler-card" id="ruler-crown-prince" data-ruler>
+    <details data-detail>
+      <summary data-atlas-pane>
+        <span class="ruler-portrait" aria-hidden="true"><img src="./media/crown-prince.webp" alt="" width="72" height="72" loading="lazy"></span>
+        <span class="station-label"><strong>صاحب السمو الملكي الأمير محمد بن سلمان آل سعود</strong><span class="station-place">ولي العهد رئيس مجلس الوزراء</span><span class="ruler-dates">ولي العهد منذ ٢١ يونيو ٢٠١٧م</span></span>
+        <i class="chevron" aria-hidden="true"></i>
+        <img class="card-flag" src="./media/saudi-flag.webp" alt="" width="24" height="16" loading="lazy">
+      </summary>
+      <div class="station-content">
+        <h3>أبرز محطات الحكم والإنجازات</h3>
+        <ul class="ruler-highlights"><li>بويع وليًا للعهد في قصر الصفا بمكة المكرمة في ٢١ يونيو ٢٠١٧م.</li><li>عُيّن رئيسًا لمجلس الوزراء بأمر ملكي في ٢٧ سبتمبر ٢٠٢٢م.</li><li>يقود برامج رؤية السعودية ٢٠٣٠ لتنويع الاقتصاد وتحسين الخدمات.</li></ul>
+        
+        <div class="station-artifacts"><figure class="artifact" data-media="crown">
+    <a class="artifact-image" href="./media/crown-prince.webp"><img src="./media/crown-prince.webp" alt="الصورة الرسمية للأمير محمد بن سلمان" loading="lazy" decoding="async"></a>
+    <figcaption><strong>الصورة الرسمية للأمير محمد بن سلمان</strong><span>وكالة الأنباء السعودية · نسخة مصغّرة · <a href="https://cc.spa.gov.sa/ar/news/2265652" target="_blank" rel="noreferrer">الأصل</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></span></figcaption>
+  </figure></div>
+        
+        <div class="source-list"><h3>المصادر</h3><ul><li><a href="https://www.spa.gov.sa/w432217" target="_blank" rel="noreferrer">واس · الدعوة إلى البيعة في قصر الصفا</a></li><li><a href="https://saudipedia.com/محمد-بن-سلمان-بن-عبدالعزيز" target="_blank" rel="noreferrer">سعوديبيديا · محمد بن سلمان بن عبدالعزيز</a></li><li><a href="https://www.vision2030.gov.sa/ar/overview" target="_blank" rel="noreferrer">رؤية السعودية ٢٠٣٠ · نبذة تعريفية</a></li></ul></div>
+        <div class="station-actions"><a data-copy href="#ruler-crown-prince">رابط البطاقة <span aria-hidden="true">↗</span></a></div>
       </div>
     </details>
   </article></div>

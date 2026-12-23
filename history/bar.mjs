@@ -168,10 +168,8 @@ export async function createBar({ LiquidGlass, backdrop, surface, requestFrame }
     const outer = bar.getBoundingClientRect();
     const current = (links.find((link) => link.hasAttribute("aria-current")) ?? links[0]).getBoundingClientRect();
     const whole = [outer.left - area.left, outer.top - area.top, outer.width, outer.height];
-    // the Hub's lens: wider than its word and taller than the bar, so it stands out of it
-    const inset = Math.max(0, Math.min(current.left - outer.left, outer.right - current.right));
-    const reach = inset <= 2 * OVER ? inset + OVER : OVER;
-    const word = [current.left - area.left - reach, outer.top - area.top - OVER, current.width + 2 * reach, outer.height + 2 * OVER];
+    // at rest the lens sits inside the bar, lined up with its tab; a finger's drag is what lifts it out
+    const word = [current.left - area.left, outer.top - area.top + OVER, current.width, outer.height - 2 * OVER];
     if (capsule < 0) {
       capsule = gl.add(...whole, -1, "clear", 0, false, false, -1, 0);
       gl.setKeepClear(capsule);

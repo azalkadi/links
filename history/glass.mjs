@@ -58,6 +58,7 @@ let appearance = "";
 /** The cover photo and its shade, painted where the glass canvas has them, so the buttons on it can bend it. */
 function paintHero(shift) {
   const box = hero.getBoundingClientRect();
+  if (!box.width) return; // on another tab's page
   const top = box.top + shift, bottom = box.bottom + shift;
   if (!photo.complete || !photo.naturalWidth || bottom < 0 || top > tall) return;
   const [px, py] = getComputedStyle(photo).objectPosition.split(" ").map((value) => parseFloat(value) / 100);

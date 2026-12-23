@@ -58,13 +58,16 @@ def searchable(match):
 page = re.sub(r"(<article\b[^>]*data-search=[^>]*>)(.*?)(</article>)", searchable, page, flags=re.S)
 page = page.replace('<html lang="ar" dir="rtl">', '<html lang="en" dir="ltr">')
 page = page.replace('href="../"', 'href="../?lang=en"')
-page = page.replace('<a class="lang-link" href="./en.html" lang="en">English</a>', '<a class="lang-link" href="./" lang="ar">العربية</a>')
+page = page.replace('<a class="lang-link" href="./en.html" lang="en" aria-label="English">EN</a>', '<a class="lang-link" href="./" lang="ar" aria-label="العربية">ع</a>')
 
 logo = 'src="../words/logo.png?v=3" width="132"'
 assert logo in page, 'the header logo moved'
 page = page.replace(logo, 'src="../words/en-logo.png?v=3" width="133"')
 
 page = page.replace("↖", "↗")  # the arrow in a card's corner points the way the page reads
+
+page, n = re.subn(r'(<div class="atlas-nav-links".*?)>Imams and Kings</a>', r"\1>Rulers</a>", page, count=1, flags=re.S)
+assert n == 1, "the Rulers tab moved"
 
 if missing:
     sys.exit("No English for:\n" + "\n".join(dict.fromkeys(missing)))
