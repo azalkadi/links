@@ -40,9 +40,7 @@ h1, h2, h3 { line-height: 1.26; }
 .site-head a { text-decoration: none; font-weight: 600; }
 .brand { display: inline-flex; align-items: center; gap: 8px; }
 .brand img { border-radius: 50%; }
-.mark { display: inline-flex; gap: .25em; }
-.mark i { font-style: normal; font-weight: 500; color: var(--muted); }
-.mark b { font-weight: 700; }
+.mark { display: block; inline-size: 132px; block-size: 30px; }
 .atlas-nav { position: fixed; inset-inline: 0; inset-block-end: max(12px, env(safe-area-inset-bottom)); z-index: 5; max-inline-size: 460px; margin-inline: auto; padding-inline: 16px; pointer-events: none; }
 .atlas-nav-links {
   position: relative;
