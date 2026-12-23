@@ -1,4 +1,5 @@
-import { pearlPicture, paintPearls } from "../gulf-pearls.js?v=4";
+import { pearlPicture, paintPearls, softenPearls } from "../gulf-pearls.js?v=5";
+softenPearls(); // out of focus, as on the link page
 import { createBar } from "./bar.mjs";
 
 const surface = document.querySelector("#atlas-glass");
@@ -120,7 +121,7 @@ function drawBackdrop(width, height, scale, time) {
   glow.addColorStop(1, "rgba(255,255,255,0)");
   context.fillStyle = glow;
   context.fillRect(0, 0, width, height);
-  context.globalAlpha = .22; // softer than the link page: here there is a lot of text to read over them
+  context.globalAlpha = .12; // out of focus and barely there, as on the link page
   paintPearls(context, width, height, time, motion.matches);
   context.globalAlpha = 1;
   const reach = Math.min(130, height * .17);
