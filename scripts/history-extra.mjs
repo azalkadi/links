@@ -1,57 +1,7 @@
 // Pictures and flags added for this public page only (the Hub's own data is untouched).
 // Every file is from Wikimedia Commons under a free licence; the credit shows with each picture.
-// Except the seven x-imam-* drawings, which belong to the King Abdulaziz Foundation (Darah) and are credited to it. To take them off: remove their lines under "portraits" and rebuild.
 export const extra = {
   "media": {
-    "x-imam-muhammad-bin-saud": {
-      "image": "x-imam-muhammad-bin-saud.webp",
-      "caption": "رسم تخيّلي للإمام محمد بن سعود",
-      "credit": "دارة الملك عبدالعزيز",
-      "source": "https://saudipedia.com/حكام-الدولة-السعودية-الأولى",
-      "sourceLabel": "سعوديبيديا"
-    },
-    "x-imam-abdulaziz-bin-muhammad": {
-      "image": "x-imam-abdulaziz-bin-muhammad.webp",
-      "caption": "رسم تخيّلي للإمام عبدالعزيز بن محمد بن سعود",
-      "credit": "دارة الملك عبدالعزيز",
-      "source": "https://saudipedia.com/حكام-الدولة-السعودية-الأولى",
-      "sourceLabel": "سعوديبيديا"
-    },
-    "x-imam-saud-al-kabir": {
-      "image": "x-imam-saud-al-kabir.webp",
-      "caption": "رسم تخيّلي للإمام سعود بن عبدالعزيز بن محمد بن سعود",
-      "credit": "دارة الملك عبدالعزيز",
-      "source": "https://saudipedia.com/حكام-الدولة-السعودية-الأولى",
-      "sourceLabel": "سعوديبيديا"
-    },
-    "x-imam-abdullah-bin-saud": {
-      "image": "x-imam-abdullah-bin-saud.webp",
-      "caption": "رسم تخيّلي للإمام عبدالله بن سعود",
-      "credit": "دارة الملك عبدالعزيز",
-      "source": "https://saudipedia.com/حكام-الدولة-السعودية-الأولى",
-      "sourceLabel": "سعوديبيديا"
-    },
-    "x-imam-turki-bin-abdullah": {
-      "image": "x-imam-turki-bin-abdullah.webp",
-      "caption": "رسم تخيّلي للإمام تركي بن عبدالله",
-      "credit": "دارة الملك عبدالعزيز",
-      "source": "https://saudipedia.com/حكام-الدولة-السعودية-الثانية",
-      "sourceLabel": "سعوديبيديا"
-    },
-    "x-imam-faisal-bin-turki": {
-      "image": "x-imam-faisal-bin-turki.webp",
-      "caption": "رسم تخيّلي للإمام فيصل بن تركي",
-      "credit": "دارة الملك عبدالعزيز",
-      "source": "https://saudipedia.com/حكام-الدولة-السعودية-الثانية",
-      "sourceLabel": "سعوديبيديا"
-    },
-    "x-imam-abdullah-bin-faisal": {
-      "image": "x-imam-abdullah-bin-faisal.webp",
-      "caption": "رسم تخيّلي للإمام عبدالله بن فيصل بن تركي",
-      "credit": "دارة الملك عبدالعزيز",
-      "source": "https://saudipedia.com/حكام-الدولة-السعودية-الثانية",
-      "sourceLabel": "سعوديبيديا"
-    },
     "x-makkah": {
       "image": "x-makkah.webp",
       "caption": "جبل النور بمكة المكرمة، وفيه غار حراء",
@@ -427,13 +377,6 @@ export const extra = {
     ]
   },
   "portraits": {
-    "muhammad-bin-saud": "x-imam-muhammad-bin-saud",
-    "abdulaziz-bin-muhammad": "x-imam-abdulaziz-bin-muhammad",
-    "saud-al-kabir": "x-imam-saud-al-kabir",
-    "abdullah-bin-saud": "x-imam-abdullah-bin-saud",
-    "turki-bin-abdullah": "x-imam-turki-bin-abdullah",
-    "faisal-bin-turki": "x-imam-faisal-bin-turki",
-    "abdullah-bin-faisal": "x-imam-abdullah-bin-faisal",
     "king-fahd": "x-fahd",
     "king-abdullah": "x-abdullah"
   },

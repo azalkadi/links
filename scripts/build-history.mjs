@@ -123,7 +123,7 @@ function rulerHtml(ruler, flag, alternate = false) {
         <ul class="ruler-highlights">${ruler.highlights.map((highlight) => `<li>${escape(highlight)}</li>`).join("")}</ul>
         ${ruler.note ? `<p class="evidence-note">${escape(ruler.note)}</p>` : ""}
         ${key ? `<div class="station-artifacts">${figure(key)}</div>` : ""}
-        ${ruler.portraitArchive && !key ? `<p class="ruler-archive-link">${archiveLink(ruler.portraitArchive.url, ruler.portraitArchive.label)}</p>` : ""}
+        ${ruler.portraitArchive ? `<p class="ruler-archive-link">${archiveLink(ruler.portraitArchive.url, ruler.portraitArchive.label)}</p>` : ""}
         <div class="source-list"><h3>المصادر</h3><ul>${ruler.sources.map(({ label, url }) => `<li>${archiveLink(url, label)}</li>`).join("")}</ul></div>
         <div class="station-actions"><a data-copy href="${link}">رابط البطاقة <span aria-hidden="true">↗</span></a></div>
       </div>
