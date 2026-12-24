@@ -425,3 +425,9 @@ footer a { flex: 1; justify-content: center; }
   body :is([data-atlas-pane="tool"], .lang-link, .pick-grid a):active { transform: scale(.97); }
   .pick-grid a:hover { translate: none; } /* a tap must not leave a card lifted */
 }
+/* a poem in a ruler's card: each verse is its two halves, one over the other */
+.poem { display: grid; gap: var(--s3); padding: var(--s4); border-radius: var(--r-inner); background: #ffffff0d; }
+.poem > p, .poem small { color: var(--muted); font-size: var(--fs-sm); line-height: 1.7; }
+.verses { display: grid; gap: var(--s4); padding-block: var(--s2); text-align: center; }
+.verses p { display: grid; gap: var(--s1); line-height: 1.7; font-weight: var(--fw-semibold); text-wrap: balance; }
+.verses span + span { color: var(--sand-lit); }

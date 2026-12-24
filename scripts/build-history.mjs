@@ -109,6 +109,7 @@ function rulerHtml(ruler, flag, alternate = false) {
   const link = `#ruler-${ruler.id}`;
   const key = extra.portraits[ruler.id] ?? ruler.portrait;
   const portrait = key ? media[key] : null;
+  const poem = extra.poems[ruler.id];
   const openingYear = ruler.dates.match(/[٠-٩]{4}/)?.[0] ?? "";
   return `<article class="station ruler-card" id="ruler-${ruler.id}" data-ruler>
     <details data-detail>
@@ -122,9 +123,10 @@ function rulerHtml(ruler, flag, alternate = false) {
         <h3>${alternate ? "أبرز ما جرى" : "أبرز محطات الحكم والإنجازات"}</h3>
         <ul class="ruler-highlights">${ruler.highlights.map((highlight) => `<li>${escape(highlight)}</li>`).join("")}</ul>
         ${ruler.note ? `<p class="evidence-note">${escape(ruler.note)}</p>` : ""}
+        ${poem ? `<section class="poem"><h3>${escape(poem.title)}</h3><p>${escape(poem.intro)}</p><div class="verses">${poem.verses.map((halves) => `<p>${halves.map((half) => `<span>${escape(half)}</span>`).join("")}</p>`).join("")}</div><small>${escape(poem.note)}</small></section>` : ""}
         ${key ? `<div class="station-artifacts">${figure(key)}</div>` : ""}
         ${ruler.portraitArchive ? `<p class="ruler-archive-link">${archiveLink(ruler.portraitArchive.url, ruler.portraitArchive.label)}</p>` : ""}
-        <div class="source-list"><h3>المصادر</h3><ul>${ruler.sources.map(({ label, url }) => `<li>${archiveLink(url, label)}</li>`).join("")}</ul></div>
+        <div class="source-list"><h3>المصادر</h3><ul>${[...ruler.sources, ...(poem?.sources ?? [])].map(({ label, url }) => `<li>${archiveLink(url, label)}</li>`).join("")}</ul></div>
         <div class="station-actions"><a data-copy href="${link}">رابط البطاقة <span aria-hidden="true">↗</span></a></div>
       </div>
     </details>
@@ -165,7 +167,7 @@ await writeFile(new URL("../history/index.html", import.meta.url), `<!doctype ht
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
   <link rel="icon" href="../icon.png" type="image/png">
-  <link rel="stylesheet" href="./atlas.css?v=2">
+  <link rel="stylesheet" href="./atlas.css?v=3">
   <script type="module" src="./atlas.mjs?v=2"></script>
   <script type="module" src="./glass.mjs?v=2"></script>
   <script data-goatcounter="https://azalkadi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
