@@ -157,7 +157,7 @@ await writeFile(new URL("../history/index.html", import.meta.url), `<!doctype ht
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>${title} | مساحة عزيز</title>
   <meta name="description" content="${description}">
   <meta property="og:type" content="website">
@@ -165,9 +165,10 @@ await writeFile(new URL("../history/index.html", import.meta.url), `<!doctype ht
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
   <link rel="icon" href="../icon.png" type="image/png">
-  <link rel="stylesheet" href="./atlas.css">
-  <script type="module" src="./atlas.mjs"></script>
-  <script type="module" src="./glass.mjs"></script>
+  <link rel="stylesheet" href="./atlas.css?v=2">
+  <script type="module" src="./atlas.mjs?v=2"></script>
+  <script type="module" src="./glass.mjs?v=2"></script>
+  <script data-goatcounter="https://azalkadi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body id="top">
   <canvas id="atlas-glass" class="atlas-liquid-scene" aria-hidden="true" hidden></canvas>

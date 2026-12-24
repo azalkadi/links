@@ -44,53 +44,95 @@ export async function createBar({ LiquidGlass, backdrop, surface, requestFrame }
   let capsuleFrame = "";
   let lensFrame = "";
   let pageKey = "";
-  let version = 0;
+  let cards = []; // the cards under the bar, where they carry their own glass (phones)
+  let version = 0; // the layout changed: measure again
+  let loaded = 0; // a picture arrived: paint again
+  let layoutKey = "";
+  let pieces = [];
+  let thumbnails = new WeakMap();
   let held = null;
 
-  /** The words and pictures that are under the bar right now, painted as the page shows them. */
-  function paintPage(area, width, height) {
-    page.width = width;
-    page.height = height;
-    const g = page.getContext("2d");
-    g.setTransform(scale, 0, 0, scale, -area.left * scale, -area.top * scale);
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    g.direction = document.documentElement.dir || "rtl";
+  /** Where the page's words, pictures and cards are, from its top: measured once, so a scroll only has to draw them. */
+  function measure() {
+    const pieces = [], left = scrollX, top = scrollY;
+    const at = (box) => ({ x: box.left + left, y: box.top + top, w: box.width, h: box.height });
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         if (node.nodeType === Node.TEXT_NODE) return node.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
-        if (node.matches(".atlas-nav, canvas, script, style, .sr-only, [hidden]")) return NodeFilter.FILTER_REJECT;
+        if (node.matches(".atlas-nav, canvas, script, style, .sr-only, [hidden], .off-page, details:not([open]) > :not(summary)")) return NodeFilter.FILTER_REJECT;
         const box = node.getBoundingClientRect();
-        if (!box.width && !box.height) return NodeFilter.FILTER_SKIP;
-        return box.bottom < area.top || box.top > area.bottom ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+        return box.width || box.height ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
       },
     });
     const range = document.createRange();
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (node.nodeType === Node.TEXT_NODE) {
         const style = getComputedStyle(node.parentElement);
-        g.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-        g.fillStyle = style.color;
+        const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`, color = style.color;
         for (const word of node.textContent.matchAll(/\S+/g)) {
           range.setStart(node, word.index);
           range.setEnd(node, word.index + word[0].length);
           const box = range.getBoundingClientRect();
-          if (box.height && box.bottom > area.top && box.top < area.bottom) g.fillText(word[0], box.left + box.width / 2, box.top + box.height / 2);
+          if (box.height) pieces.push({ ...at(box), word: word[0], font, color });
         }
         continue;
       }
-      const box = node.getBoundingClientRect();
-      if (node.matches(".station-visual, .ruler-portrait, .period")) {
-        g.fillStyle = getComputedStyle(node).backgroundColor;
+      const box = at(node.getBoundingClientRect());
+      if (surface.hidden && node.matches('[data-atlas-pane="tile"]')) pieces.push({ ...box, card: true });
+      if (node.matches(".station-visual, .ruler-portrait, .period, .station-kind")) {
+        const style = getComputedStyle(node);
+        pieces.push({ ...box, fill: style.backgroundColor, radius: parseFloat(style.borderTopLeftRadius) || 0 });
+      }
+      if (node.tagName === "IMG" && !node.closest(".hero") && box.w) pieces.push({ ...box, picture: node });
+    }
+    return pieces;
+  }
+
+  /** A picture at the size it is shown, kept: shrinking the full one again on every frame is slow. */
+  function thumbnail({ picture, w, h }) {
+    let small = thumbnails.get(picture);
+    if (small) return small;
+    small = document.createElement("canvas");
+    small.width = Math.max(1, Math.round(w * scale));
+    small.height = Math.max(1, Math.round(h * scale));
+    const cover = Math.max(w / picture.naturalWidth, h / picture.naturalHeight);
+    const sw = w / cover, sh = h / cover;
+    small.getContext("2d").drawImage(picture, (picture.naturalWidth - sw) / 2, (picture.naturalHeight - sh) / 2, sw, sh, 0, 0, small.width, small.height);
+    thumbnails.set(picture, small);
+    return small;
+  }
+
+  /** The words and pictures that are under the bar right now, painted as the page shows them. */
+  function paintPage(area, width, height) {
+    const layout = [version, innerWidth, document.body.offsetHeight].join();
+    if (layout !== layoutKey) {
+      pieces = measure();
+      thumbnails = new WeakMap();
+      layoutKey = layout;
+    }
+    page.width = width;
+    page.height = height;
+    cards = [];
+    const g = page.getContext("2d");
+    const left = area.left + scrollX, top = area.top + scrollY;
+    g.setTransform(scale, 0, 0, scale, -left * scale, -top * scale);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.direction = document.documentElement.dir || "rtl";
+    for (const piece of pieces) {
+      const { x, y, w, h } = piece;
+      if (y + h <= top || y >= top + area.height) continue;
+      if (piece.card) cards.push([x - left, y - top, w, h]);
+      else if (piece.word) {
+        g.font = piece.font;
+        g.fillStyle = piece.color;
+        g.fillText(piece.word, x + w / 2, y + h / 2);
+      } else if (piece.fill) {
+        g.fillStyle = piece.fill;
         g.beginPath();
-        g.roundRect(box.left, box.top, box.width, box.height, parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0);
+        g.roundRect(x, y, w, h, piece.radius);
         g.fill();
-      }
-      if (node.tagName === "IMG" && !node.closest(".hero") && node.complete && node.naturalWidth && box.width) {
-        const cover = Math.max(box.width / node.naturalWidth, box.height / node.naturalHeight);
-        const w = box.width / cover, h = box.height / cover;
-        g.drawImage(node, (node.naturalWidth - w) / 2, (node.naturalHeight - h) / 2, w, h, box.left, box.top, box.width, box.height);
-      }
+      } else if (piece.picture.complete && piece.picture.naturalWidth) g.drawImage(thumbnail(piece), x, y, w, h);
     }
   }
 
@@ -104,10 +146,16 @@ export async function createBar({ LiquidGlass, backdrop, surface, requestFrame }
     for (const layer of [backdrop, surface]) {
       if (!layer.hidden) g.drawImage(layer, 0, (area.top - layer.getBoundingClientRect().top) * ratio, area.width * ratio, area.height * ratio, 0, 0, width, height);
     }
-    const key = [scrollY, width, height, version].join();
+    const key = [scrollY, width, height, version, loaded, document.body.offsetHeight].join();
     if (key !== pageKey) {
       paintPage(area, width, height);
       pageKey = key;
+    }
+    g.fillStyle = "#ffffff1f"; // the card in atlas.css
+    for (const [x, y, w, h] of cards) {
+      g.beginPath();
+      g.roundRect(x * scale, y * scale, w * scale, h * scale, 28 * scale);
+      g.fill();
     }
     // what is under shows through, dim enough that the tab names stay readable; the glass itself softens it
     g.globalAlpha = .32;
@@ -195,7 +243,8 @@ export async function createBar({ LiquidGlass, backdrop, surface, requestFrame }
   }
 
   const changed = () => { version++; requestFrame(); };
-  for (const event of ["toggle", "input", "change", "load"]) document.addEventListener(event, changed, true);
+  for (const event of ["toggle", "input", "change", "animationend"]) document.addEventListener(event, changed, true);
+  document.addEventListener("load", () => { loaded++; requestFrame(); }, true);
   window.addEventListener("resize", changed);
   document.fonts.addEventListener("loadingdone", changed);
   document.addEventListener("click", changed);
@@ -238,9 +287,9 @@ export async function createBar({ LiquidGlass, backdrop, surface, requestFrame }
       paint(area, width, height);
       const next = [width, height].join();
       if (next !== size) {
+        const image = await createImageBitmap(content); // first: a resized canvas is blank until it is drawn again
         front.width = width;
         front.height = height;
-        const image = await createImageBitmap(content);
         try { gl.setContent(image, width, height, scale); } finally { image.close(); }
         size = next;
       } else gl.setBackdrop(content);

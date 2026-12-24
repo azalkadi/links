@@ -34,6 +34,14 @@ function paintBackground(width, height, scale, time) {
   glow.addColorStop(1, "rgba(255,255,255,0)");
   background.fillStyle = glow;
   background.fillRect(0, 0, width, height);
+  // the evening light of the picture, on the page round it
+  const dusk = background.createRadialGradient(width * .5, height * .46, 0, width * .5, height * .46, Math.max(width, height * .62));
+  const near = location.hash === "#donate" ? .06 : .24; // no picture there to glow
+  dusk.addColorStop(0, `rgba(206,140,84,${near})`);
+  dusk.addColorStop(.55, `rgba(156,101,56,${near * .375})`);
+  dusk.addColorStop(1, "rgba(156,101,56,0)");
+  background.fillStyle = dusk;
+  background.fillRect(0, 0, width, height);
   background.globalAlpha = .12; // out of focus and barely there
   paintPearls(background, width, height, time, motion.matches);
   background.globalAlpha = 1;
@@ -98,14 +106,22 @@ function syncGlass() {
     glass.setTintStrength(id, 0.4);
     glass.setRefraction(id, button ? 1.7 : 1.1); // gentle, so what shows inside a square lines up with what is behind it
     glass.setBevel(id, button ? 11 : 9);
-    if (node.dataset.tint) glass.setStain(id, parseInt(node.dataset.tint, 16), inner ? .85 : .38); // tinted glass, after the strength set above // tinted glass, after the strength set above
+    if (node.dataset.tint) glass.setStain(id, parseInt(node.dataset.tint, 16), inner ? .34 : .62); // tinted glass, after the strength set above // tinted glass, after the strength set above
     if (button) {
       glass.setKeepClear(id);
       if (inner) glass.setEdge(id, 0.14, 0.5); // a lit rim, or it is lost on the card's glass
     } else {
       
       glass.setShadow(id, 0.12, 14, 5);
-      glass.setEdge(id, 0.04, 0.2);
+      if (node.classList.contains("app")) { // an iPhone icon in Clear: no fog, a deep bent edge, a bright rim
+        glass.setFrost(id, 0);
+        glass.setKeepClear(id);
+        glass.setToneAmount(id, .25);
+        glass.setRefraction(id, 2.4);
+        glass.setBevel(id, 20);
+        glass.setShadow(id, .3, 18, 8);
+        glass.setEdge(id, .22, 1);
+      } else glass.setEdge(id, 0.04, 0.2);
       
     }
     pieces.set(node, { id, frame, width });

@@ -1,13 +1,15 @@
 import { pearlPicture, paintPearls, softenPearls } from "../gulf-pearls.js?v=5";
 softenPearls(); // out of focus, as on the link page
-import { createBar } from "./bar.mjs";
+import { createBar } from "./bar.mjs?v=2";
 
 const surface = document.querySelector("#atlas-glass");
 const root = document.documentElement;
 const transparency = matchMedia("(prefers-reduced-transparency: reduce)");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const contrast = matchMedia("(prefers-contrast: more)");
-const narrow = matchMedia("(max-width: 680px)");
+// Phones and tablets scroll the page ahead of its scripts, so a glass canvas that follows the screen flickers there.
+// Their cards carry their own glass (atlas.css, the same look) and only the tab bar runs the live engine.
+const touch = matchMedia("(hover: none) and (pointer: coarse)").matches;
 const BAR = "#111215"; // the link page's colour
 const T = .5; // the UI kit's transparency
 const SAND = 0x9c6538; // the mud walls in the cover photo
@@ -41,7 +43,7 @@ const KINDS = [
   ["field", ".filters input, .filters select"],
   ["primary", ".hero-actions .primary"],
   ["sand", ".hero-credit"],
-  ["tool", ".hero-actions a:not(.primary), .ruler-nav a, .explorer-heading a, .station-actions a, .archive-links a, .ruler-archive-link a, footer a"],
+  ["tool", ".hero-actions a:not(.primary), .ruler-nav a, .explorer-heading a, .station-actions a, .ruler-archive-link a, footer a"],
 ];
 for (const [kind, selector] of KINDS) for (const node of document.querySelectorAll(selector)) node.dataset.atlasPane = kind;
 const panes = [...document.querySelectorAll("[data-atlas-pane]")];
@@ -70,12 +72,8 @@ function paintHero(shift) {
   sceneContext.roundRect(box.left, top, box.width, box.height, parseFloat(getComputedStyle(hero).borderTopLeftRadius) || 0);
   sceneContext.clip();
   sceneContext.drawImage(photo, (photo.naturalWidth - w) * px, (photo.naturalHeight - h) * py, w, h, box.left, top, box.width, box.height);
-  const shade = narrow.matches
-    ? sceneContext.createLinearGradient(0, bottom, 0, top)
-    : sceneContext.createLinearGradient(box.right, 0, box.left, 0);
-  for (const [at, color] of narrow.matches
-    ? [[.06, "#111215fa"], [.46, "#111215d4"], [1, "#1112151c"]]
-    : [[0, "#111215f7"], [.26, "#111215dc"], [.61, "#11121587"], [1, "#1112150e"]]) shade.addColorStop(at, color);
+  const shade = sceneContext.createLinearGradient(0, bottom, 0, top);
+  for (const [at, color] of [[.06, "#111215fa"], [.46, "#111215d4"], [1, "#1112151c"]]) shade.addColorStop(at, color);
   sceneContext.fillStyle = shade;
   sceneContext.fillRect(box.left, top, box.width, box.height);
   sceneContext.restore();
@@ -314,10 +312,13 @@ async function start() {
   try {
     const { LiquidGlass, default: init } = await import("../liquid/liquid_rust_web.js");
     await init();
-    const image = await createImageBitmap(backdrop);
-    try { glass = await LiquidGlass.create(surface, image, 1); } finally { image.close(); }
-    glass.seeThrough();
-    requestFrame();
+    if (touch) surface.hidden = true;
+    else {
+      const image = await createImageBitmap(backdrop);
+      try { glass = await LiquidGlass.create(surface, image, 1); } finally { image.close(); }
+      glass.seeThrough();
+      requestFrame();
+    }
     bar = await createBar({ LiquidGlass, backdrop, surface, requestFrame });
     requestFrame();
   } catch {

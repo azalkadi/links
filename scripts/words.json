@@ -21,34 +21,6 @@
   "fill": "#ffffff"
  },
  {
-  "file": "chapters",
-  "text": "المحطات",
-  "dir": "sans",
-  "size": 17,
-  "fill": "#ffffff"
- },
- {
-  "file": "overlap",
-  "text": "التاريخ",
-  "dir": "sans",
-  "size": 17,
-  "fill": "#ffffff"
- },
- {
-  "file": "rulers",
-  "text": "الحكام",
-  "dir": "sans",
-  "size": 17,
-  "fill": "#ffffff"
- },
- {
-  "file": "sources",
-  "text": "المصادر",
-  "dir": "sans",
-  "size": 17,
-  "fill": "#ffffff"
- },
- {
   "file": "logo",
   "dir": "black",
   "size": 40,
@@ -69,7 +41,7 @@
   "size": 19,
   "width": 225,
   "fill": "#c4c5d0",
-  "text": "ي~وزر واح~د للك~ل"
+  "text": "مع~رف واح~د للك~ل"
  },
  {
   "file": "en-logo",
@@ -130,35 +102,18 @@
   "ltr": true
  },
  {
-  "file": "en-chapters",
+  "file": "explore",
+  "text": "استكشف التاريخ",
   "dir": "sans",
-  "size": 16,
-  "fill": "#fff",
-  "text": "Timeline",
-  "ltr": true
+  "size": 17,
+  "fill": "#ffffff"
  },
  {
-  "file": "en-overlap",
+  "file": "en-explore",
   "dir": "sans",
   "size": 16,
   "fill": "#fff",
-  "text": "History",
-  "ltr": true
- },
- {
-  "file": "en-rulers",
-  "dir": "sans",
-  "size": 16,
-  "fill": "#fff",
-  "text": "Rulers",
-  "ltr": true
- },
- {
-  "file": "en-sources",
-  "dir": "sans",
-  "size": 16,
-  "fill": "#fff",
-  "text": "Sources",
+  "text": "Explore history",
   "ltr": true
  }
 ]
